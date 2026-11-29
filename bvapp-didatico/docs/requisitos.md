@@ -1,21 +1,17 @@
-﻿# Requisitos e rastreabilidade
+# Requisitos e rastreabilidade
 
-Projeto BVapp — Submódulo 01: Gestão de Contratos de Adesão.
-Fonte: contexto_consolidado_gestao_contratos.md fornecido pelo estudante, seções 4.1–4.4.
+Projeto BVapp, Submódulo 01 — Gestão de Contratos de Adesão. Os requisitos estão em `contexto_requisitos.md`.
 
-| Requisito | Comportamentos | Cenários |
+| Requisito | Comportamento | Cobertura |
 |---|---|---|
-| RF06001 | Cadastrar título, corpo e status; variáveis Nome do Cooperado, CPF/CNPJ e Cotas; impedir exclusão com pelo menos um contrato gerado vinculado. | CT001 |
-| RF06002 | Selecionar cooperado cadastrado e modelo ativo; preencher variáveis automaticamente; bloquear geração e alertar identificando dados exigidos ausentes. | CT002 |
-| RF06003 | Listar nome do cooperado, data de geração e status; buscar por nome e CPF/CNPJ; editar template preservando contratos anteriores; editar contrato individual registrando nova versão. | CT003, CT004, CT005 |
-| RF06004 | Definir data limite durante geração; verificar diariamente todos os pendentes; configurar x e notificar cooperado quando faltarem x dias; upload PDF/JPG/PNG nos detalhes; após sucesso mudar para Assinado e encerrar alerta assim que o status mudar. | CT002 (data limite), CT006 |
+| RF06001 | Cadastrar e consultar modelos. | CT001, FP |
+| RF06001 | Impedir a exclusão quando houver contrato vinculado. | CT001, A2 |
+| RF06002 | Gerar contrato com modelo ativo e dados do cooperado cadastrado. | CT002, FP e A2 |
+| RF06002 | Bloquear a geração e identificar os dados exigidos que estiverem em branco. | CT002, A1 |
+| RF06003 | Listar e buscar contratos por cooperado. | CT003, FP e A1 |
+| RF06003 | Editar as cláusulas do modelo e preservar o texto dos contratos já salvos. | CT001, A1 e CT003, A2 |
+| RF06003 | Registrar uma nova versão ao salvar a edição de um contrato. | CT003, FP |
+| RF06004 | Definir a data limite, verificar os pendentes diariamente e alertar o cooperado na antecedência configurada. | CT004, FP e A1 |
+| RF06004 | Receber o arquivo assinado, mudar o contrato para Assinado e encerrar o alerta. | CT004, FP e RN2–RN3 |
 
-## Dados e restrições
-
-Identificadores, nomes e cláusulas são fictícios. CPF/CNPJ e Cotas devem ser preparados em cadastro de teste com dados conhecidos. D é uma data limite escolhida e x um prazo configurado, sem valores fixos presumidos.
-
-Os status de contrato são Pendente de Assinatura, Assinado e Distratado. Valores de status do modelo não foram enumerados; RF06002 exige modelo ativo.
-
-No CT006, preparar múltiplos contratos pendentes com cooperados distintos e conferir a rotina para todos eles e a correspondência dos destinatários. Cada variação de upload utiliza um contrato independente com alerta em aberto.
-
-A regra acadêmica de CRUD não autoriza acrescentar operações ausentes: CT001 reúne manutenção e impedimento de exclusão e referencia a edição detalhada no CT004; consulta do modelo e exclusão sem vínculo permanecem pendentes.
+O resultado da exclusão sem vínculo, descrita no CT001 (A3), está nas [dúvidas para os stakeholders](duvidas_stakeholders.md).

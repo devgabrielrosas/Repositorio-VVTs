@@ -1,33 +1,55 @@
 '''
 CT002 - Gerar contrato a partir de modelo
 
-Objetivo: documentar e verificar o fluxo de gerar contrato a partir de modelo.
-Requisitos: RF06002; RF06001 (variáveis); RF06004 (data limite).
-Ator: Usuário do sistema.
-Responsável: Gabriel Rosas
-Dados ilustrativos: Cooperado COOP-001, nome Cooperado Exemplo, CPF/CNPJ e Cotas preenchidos no cadastro de teste; modelo ativo MOD-001; data limite D escolhida para o teste.
-Resultado esperado: Contrato gerado com dados do cooperado nas variáveis e data limite definida; na ausência de dados exigidos, geração bloqueada com alerta identificando as ausências.
+Objetivo: permitir que o usuário gere um contrato a partir de um modelo ativo,
+com o preenchimento automático dos dados do cooperado selecionado.
+
+Requisitos:
+- RF06002
+- RF06001 (campos do modelo)
+
+Ator:
+- Usuário do sistema
+
+Responsável: Gabriel Rosas.
 '''
 
+# [FP] - FLUXO PRINCIPAL
 # ---------------------------------------------------------------
-# FLUXO PRINCIPAL
-# ---------------------------------------------------------------
-# 1. O ator seleciona o cooperado cadastrado COOP-001 e o modelo ativo MOD-001.
-# 2. O ator define a Data Limite para Assinatura D durante a geração.
-# 3. O sistema verifica os dados exigidos pelo modelo no cadastro do cooperado.
-# 4. Com os dados preenchidos, o sistema gera o contrato substituindo automaticamente as variáveis pelos dados cadastrados.
-# 5. O ator confere Nome do Cooperado, CPF/CNPJ, Cotas e a data limite definida.
+# O ator acessa a geração de contratos e seleciona: [RN1] [A2]
+# - Cooperado cadastrado
+# - Modelo de contrato ativo
 
-# ---------------------------------------------------------------
-# FLUXOS ALTERNATIVOS
-# ---------------------------------------------------------------
-# A1 — Dados ausentes: repetir o fluxo com um dado exigido pelo modelo em branco; o sistema bloqueia a geração e alerta identificando o dado ausente.
-# A2 — Múltiplos dados ausentes: repetir com mais de um dado exigido em branco; o alerta identifica quais dados faltam e nenhum contrato é gerado.
+# O ator solicita a geração do contrato. O sistema verifica se o cadastro do
+# cooperado contém os dados exigidos pelo modelo. [A1]
 
-# ---------------------------------------------------------------
-# REGRAS DE NEGÓCIO
-# ---------------------------------------------------------------
-# [RN1] O modelo selecionado deve estar ativo e o cooperado deve estar cadastrado.
-# [RN2] O bloqueio depende dos dados exigidos pelo modelo, sem declarar todos os campos universalmente obrigatórios.
-# [RN3] O preenchimento utiliza os dados do cooperado selecionado.
+# O sistema gera o contrato e preenche com os dados do cooperado selecionado
+# os seguintes campos do modelo:
+# - Nome do Cooperado
+# - CPF/CNPJ
+# - Cotas
 
+# Ao abrir o contrato gerado, o ator encontra os dados do cadastro nos campos
+# correspondentes do texto.
+
+# [A1] - DADOS EXIGIDOS EM BRANCO
+# ---------------------------------------------------------------
+# O ator solicita a geração com um cooperado que tem um ou mais dados
+# exigidos pelo modelo em branco no cadastro.
+
+# O sistema bloqueia a geração e exibe um alerta que identifica cada dado
+# exigido que está em branco. [RN2]
+
+# [A2] - MODELO FORA DO STATUS ATIVO
+# ---------------------------------------------------------------
+# Ao iniciar a geração, o ator procura um modelo fora do status ativo.
+# O sistema impede o uso desse modelo para gerar o contrato. [RN1]
+
+# [RN1] - SELEÇÃO DO COOPERADO E DO MODELO
+# ---------------------------------------------------------------
+# A geração exige um cooperado cadastrado e um modelo ativo.
+
+# [RN2] - DADOS EXIGIDOS PELO MODELO
+# ---------------------------------------------------------------
+# O sistema usa os dados salvos no cadastro do cooperado. Se faltar algum
+# dado exigido, bloqueia a geração e identifica os dados ausentes no alerta.
