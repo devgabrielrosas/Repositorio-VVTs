@@ -53,7 +53,7 @@ from django.core.management import call_command
 from django.test import override_settings
 from faker import Faker
 from selenium import webdriver
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -173,7 +173,10 @@ class BvappTestCase(StaticLiveServerTestCase):
             opcoes.add_argument("--headless=new")
         self.browser = webdriver.Chrome(options=opcoes)
         self.addCleanup(self.browser.quit)
-        self.espera = WebDriverWait(self.browser, 5)
+        self.espera = WebDriverWait(
+            self.browser, 5,
+            ignored_exceptions=(StaleElementReferenceException,),
+        )
 
     # ---------------------------------------------------------- preparação
     def _gravar(self):
