@@ -112,9 +112,38 @@ Destroying test database for alias 'default'...
 
 Os seis testes ativos passaram, incluindo o envio de PDF, JPG e PNG.
 
+# Sexta Rodada de Testes:
+
+Ran 21 tests in 16.776s
+
+FAILED (errors=1, skipped=4)
+Destroying test database for alias 'default'...
+
+Ocorreu `StaleElementReferenceException` na busca por CPF/CNPJ do CT003.
+
+## Segunda execução da suíte
+
+Ran 21 tests in 18.648s
+
+FAILED (errors=1, skipped=4)
+Destroying test database for alias 'default'...
+
+Ocorreu `StaleElementReferenceException` na leitura do status após o envio de JPG no CT004.
+
+## Terceira execução da suíte
+
+Ran 21 tests in 18.631s
+
+OK (skipped=4)
+Destroying test database for alias 'default'...
+
+Os 17 testes ativos passaram. O roteiro do README também foi executado em um servidor local, do cadastro do modelo ao encerramento do alerta após o envio do contrato assinado.
+
 ## Pendências
 
-- CT001 (A3) — O resultado da exclusão de modelo sem contrato vinculado aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06001--modelos).
-- CT003 (A1) — A busca parcial, a busca por documento sem máscara e a apresentação dos resultados vazios aguardam [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).
-- CT003 — A relação entre contratos ativos e inativos e os status do contrato aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).
-- CT004 (RN2) — O comportamento esperado se o envio falhar ou o arquivo tiver formato não aceito aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06004--assinatura).
+| Cenário | Pendência | Dúvida para os stakeholders |
+|---|---|---|
+| CT001 (A3) | Resultado da exclusão de modelo sem contrato vinculado. | [RF06001 — Modelos](duvidas_stakeholders.md#rf06001--modelos) |
+| CT003 (A1) | Busca parcial, busca por documento sem máscara e apresentação dos resultados vazios. | [RF06003 — Consulta e edição](duvidas_stakeholders.md#rf06003--consulta-e-edição) |
+| CT003 | Relação entre contratos ativos e inativos e os status do contrato. | [RF06003 — Consulta e edição](duvidas_stakeholders.md#rf06003--consulta-e-edição) |
+| CT004 (RN2) | Comportamento esperado se o envio falhar ou o arquivo tiver formato não aceito. | [RF06004 — Assinatura](duvidas_stakeholders.md#rf06004--assinatura) |
