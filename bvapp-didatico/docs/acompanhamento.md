@@ -53,6 +53,33 @@ Ran 4 tests in 4.990s
 OK
 Destroying test database for alias 'default'...
 
+# Quarta Rodada de Testes:
+
+Ran 21 tests in 23.807s
+
+FAILED (failures=1, errors=7, skipped=4)
+Destroying test database for alias 'default'...
+
+## CT003 — Vermelho
+
+Ran 6 tests in 2.758s
+
+FAILED (failures=2, errors=3, skipped=2)
+Destroying test database for alias 'default'...
+
+A listagem ainda não exibe nome do cooperado, data de geração e status, e o campo de busca está ausente.
+
+## CT003 — Verde
+
+Ran 6 tests in 5.157s
+
+OK (skipped=2)
+Destroying test database for alias 'default'...
+
+Os quatro testes ativos passaram na reexecução. Na primeira execução após a implementação, o Selenium perdeu a referência a uma linha durante a navegação da busca por CPF/CNPJ.
+
 ## Pendências
 
 - CT001 (A3) — O resultado da exclusão de modelo sem contrato vinculado aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06001--modelos).
+- CT003 (A1) — A busca parcial, a busca por documento sem máscara e a apresentação dos resultados vazios aguardam [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).
+- CT003 — A relação entre contratos ativos e inativos e os status do contrato aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).

@@ -24,3 +24,7 @@ class GerarContratoForm(forms.Form):
         input_formats=["%Y-%m-%d"],
         widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
+
+
+class EditarContratoForm(forms.Form):
+    texto = forms.CharField(label="Texto do contrato", widget=forms.Textarea, strip=False)

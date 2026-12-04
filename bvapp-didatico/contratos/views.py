@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 from django.contrib import messages
 from django.http import Http404
@@ -7,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from . import storage
-from .forms import GerarContratoForm, ModeloForm
+from .forms import EditarContratoForm, GerarContratoForm, ModeloForm
 
 
 CAMPOS_COOPERADO = {
@@ -86,8 +87,22 @@ def _preencher_modelo(corpo, cooperado):
 
 @require_safe
 def listar_contratos(request):
-    contratos = storage.ler("contratos")
-    return render(request, "contratos/contratos.html", {"contratos": contratos})
+    busca = request.GET.get("busca", "")
+    cooperados = {cooperado["id"]: cooperado for cooperado in storage.ler("cooperados")}
+    contratos = []
+    for contrato in storage.ler("contratos"):
+        cooperado = cooperados.get(contrato["cooperado_id"], {})
+        nome = cooperado.get("nome") or ""
+        if busca and busca not in (nome, cooperado.get("cpf_cnpj")):
+            continue
+        contratos.append({
+            "id": contrato["id"],
+            "nome_cooperado": nome,
+            "data_geracao": date.fromisoformat(contrato["data_geracao"]),
+            "status": contrato["status"],
+        })
+
+    return render(request, "contratos/contratos.html", {"contratos": contratos, "busca": busca})
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -137,7 +152,20 @@ def gerar_contrato(request):
     return render(request, "contratos/gerar_contrato.html", {"form": form})
 
 
-@require_safe
+@require_http_methods(["GET", "HEAD", "POST"])
 def detalhar_contrato(request, contrato_id):
     contrato = _registro_por_id(storage.ler("contratos"), contrato_id)
-    return render(request, "contratos/contrato.html", {"contrato": contrato})
+    dados = request.POST if request.method == "POST" else None
+    form = EditarContratoForm(dados, initial={"texto": contrato["texto"]})
+
+    if form.is_bound:
+        if form.is_valid():
+            with storage.editar_lista("contratos") as contratos:
+                registro = _registro_por_id(contratos, contrato_id)
+                registro["texto"] = form.cleaned_data["texto"]
+                registro["versao"] += 1
+            messages.success(request, "Nova versão do contrato salva.")
+            return redirect("contrato", contrato_id=contrato_id)
+        messages.error(request, "Confira o texto do contrato.")
+
+    return render(request, "contratos/contrato.html", {"contrato": contrato, "form": form})

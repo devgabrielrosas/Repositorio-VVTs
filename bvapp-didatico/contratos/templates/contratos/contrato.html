@@ -5,6 +5,15 @@
 {% block conteudo %}
     <h1>Contrato de adesão</h1>
     <p>Status <span id="status">{{ contrato.status }}</span></p>
+    <p>Versão <span id="versao">{{ contrato.versao }}</span></p>
     <pre id="texto">{{ contrato.texto }}</pre>
+    <details{% if form.is_bound %} open{% endif %}>
+        <summary id="editar">Editar</summary>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button id="salvar" type="submit">Salvar</button>
+        </form>
+    </details>
     <p><a href="{% url 'contratos' %}">Consultar contratos</a></p>
 {% endblock %}

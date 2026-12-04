@@ -5,13 +5,26 @@
 {% block conteudo %}
     <h1>Contratos de adesão</h1>
     <p><a href="{% url 'contrato_novo' %}">Gerar contrato</a></p>
+    <form method="get">
+        <label for="busca">Nome do cooperado ou CPF/CNPJ</label>
+        <input id="busca" name="busca" type="search" value="{{ busca }}">
+        <button id="buscar" type="submit">Buscar</button>
+    </form>
     <table id="lista-contratos">
         <thead>
-            <tr><th scope="col">Contrato</th></tr>
+            <tr>
+                <th scope="col">Nome do cooperado</th>
+                <th scope="col">Data de geração</th>
+                <th scope="col">Status</th>
+                <th scope="col">Contrato</th>
+            </tr>
         </thead>
         <tbody>
             {% for contrato in contratos %}
                 <tr class="contrato">
+                    <td class="nome-cooperado">{{ contrato.nome_cooperado }}</td>
+                    <td class="data-geracao">{{ contrato.data_geracao|date:"d/m/Y" }}</td>
+                    <td class="status">{{ contrato.status }}</td>
                     <td><a class="abrir" href="{% url 'contrato' contrato.id %}">Contrato {{ contrato.id }}</a></td>
                 </tr>
             {% endfor %}
