@@ -13,3 +13,14 @@ class ModeloForm(forms.Form):
         label="Status",
         choices=[("", "Selecione o status"), ("Ativo", "Ativo"), ("Inativo", "Inativo")],
     )
+
+
+class GerarContratoForm(forms.Form):
+    cooperado = forms.TypedChoiceField(label="Cooperado", coerce=int)
+    modelo = forms.TypedChoiceField(label="Modelo", coerce=int)
+    data_limite = forms.DateField(
+        label="Data limite para assinatura",
+        required=False,
+        input_formats=["%Y-%m-%d"],
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+    )

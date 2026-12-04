@@ -4,5 +4,7 @@
 
 {% block conteudo %}
     <h1>Contrato de adesão</h1>
+    <p>Status <span id="status">{{ contrato.status }}</span></p>
     <pre id="texto">{{ contrato.texto }}</pre>
+    <p><a href="{% url 'contratos' %}">Consultar contratos</a></p>
 {% endblock %}

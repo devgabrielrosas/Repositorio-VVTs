@@ -1,10 +1,21 @@
+import re
+
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from . import storage
-from .forms import ModeloForm
+from .forms import GerarContratoForm, ModeloForm
+
+
+CAMPOS_COOPERADO = {
+    "{{nome_cooperado}}": ("nome", "Nome do Cooperado"),
+    "{{cpf_cnpj}}": ("cpf_cnpj", "CPF/CNPJ"),
+    "{{cotas}}": ("cotas", "Cotas"),
+}
+MARCADORES_MODELO = re.compile("|".join(re.escape(marcador) for marcador in CAMPOS_COOPERADO))
 
 
 def _registro_por_id(registros, registro_id):
@@ -54,6 +65,76 @@ def detalhar_modelo(request, modelo_id):
         return redirect("modelo", modelo_id=modelo_id)
 
     return render(request, "contratos/modelo.html", {"modelo": modelo})
+
+
+def _preencher_modelo(corpo, cooperado):
+    valores = {}
+    ausentes = []
+    for marcador, (campo, rotulo) in CAMPOS_COOPERADO.items():
+        if marcador not in corpo:
+            continue
+        valor = cooperado.get(campo)
+        if valor is None or not str(valor).strip():
+            ausentes.append(rotulo)
+        else:
+            valores[marcador] = str(valor)
+
+    if ausentes:
+        return None, ausentes
+    return MARCADORES_MODELO.sub(lambda marcador: valores[marcador.group()], corpo), []
+
+
+@require_safe
+def listar_contratos(request):
+    contratos = storage.ler("contratos")
+    return render(request, "contratos/contratos.html", {"contratos": contratos})
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
+def gerar_contrato(request):
+    cooperados = {cooperado["id"]: cooperado for cooperado in storage.ler("cooperados")}
+    modelos = {
+        modelo["id"]: modelo
+        for modelo in storage.ler("modelos")
+        if modelo["status"] == "Ativo"
+    }
+    dados = request.POST if request.method == "POST" else None
+    form = GerarContratoForm(dados, auto_id="%s")
+    form.fields["cooperado"].choices = [("", "Selecione o cooperado")] + [
+        (cooperado["id"], cooperado.get("nome") or "") for cooperado in cooperados.values()
+    ]
+    form.fields["modelo"].choices = [("", "Selecione o modelo")] + [
+        (modelo["id"], modelo["titulo"]) for modelo in modelos.values()
+    ]
+
+    if request.method == "POST":
+        if form.is_valid():
+            cooperado = cooperados[form.cleaned_data["cooperado"]]
+            modelo = modelos[form.cleaned_data["modelo"]]
+            texto, ausentes = _preencher_modelo(modelo["corpo"], cooperado)
+            if ausentes:
+                messages.error(request, f"Dados exigidos em branco ({', '.join(ausentes)}).")
+            else:
+                data_limite = form.cleaned_data["data_limite"]
+                with storage.editar_lista("contratos") as contratos:
+                    contrato_id = max((item["id"] for item in contratos), default=0) + 1
+                    contratos.append({
+                        "id": contrato_id,
+                        "cooperado_id": cooperado["id"],
+                        "modelo_id": modelo["id"],
+                        "texto": texto,
+                        "status": "Pendente de Assinatura",
+                        "data_geracao": timezone.localdate().isoformat(),
+                        "data_limite": data_limite.isoformat() if data_limite else None,
+                        "versao": 1,
+                        "arquivo": None,
+                    })
+                messages.success(request, "Contrato gerado.")
+                return redirect("contrato", contrato_id=contrato_id)
+        else:
+            messages.error(request, "Confira os dados para gerar o contrato.")
+
+    return render(request, "contratos/gerar_contrato.html", {"form": form})
 
 
 @require_safe
