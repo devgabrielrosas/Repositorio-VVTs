@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}{% endblock %} | BVapp</title>
+</head>
+<body>
+    <main>
+        {% if messages %}
+            <div id="mensagem" role="status">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block conteudo %}{% endblock %}
+    </main>
+</body>
+</html>

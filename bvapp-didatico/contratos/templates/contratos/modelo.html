@@ -1,0 +1,15 @@
+{% extends "contratos/base.html" %}
+
+{% block titulo %}{{ modelo.titulo }}{% endblock %}
+
+{% block conteudo %}
+    <h1 id="titulo">{{ modelo.titulo }}</h1>
+    <p>Status <span id="status">{{ modelo.status }}</span></p>
+    <pre id="corpo">{{ modelo.corpo }}</pre>
+    <p><a id="editar" href="{% url 'modelo_editar' modelo.id %}">Editar</a></p>
+    <form method="post">
+        {% csrf_token %}
+        <button id="excluir" type="submit">Solicitar exclusão</button>
+    </form>
+    <p><a href="{% url 'modelos' %}">Consultar modelos</a></p>
+{% endblock %}
