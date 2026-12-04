@@ -78,8 +78,43 @@ Destroying test database for alias 'default'...
 
 Os quatro testes ativos passaram na reexecução. Na primeira execução após a implementação, o Selenium perdeu a referência a uma linha durante a navegação da busca por CPF/CNPJ.
 
+# Quinta Rodada de Testes:
+
+Ran 21 tests in 17.835s
+
+FAILED (errors=2, skipped=4)
+Destroying test database for alias 'default'...
+
+O Selenium perdeu a referência a elementos durante a busca do CT003 por CPF/CNPJ e durante a leitura do status após o envio de PDF no CT004.
+
+## Reexecução da suíte completa
+
+Ran 21 tests in 18.107s
+
+OK (skipped=4)
+Destroying test database for alias 'default'...
+
+## CT004 — Vermelho
+
+Ran 7 tests in 7.971s
+
+FAILED (failures=1, errors=7, skipped=1)
+Destroying test database for alias 'default'...
+
+A tela de configuração e o comando `verificar_prazos` ainda não existem, e o detalhe do contrato não exibe a data limite.
+
+## CT004 — Verde
+
+Ran 7 tests in 6.024s
+
+OK (skipped=1)
+Destroying test database for alias 'default'...
+
+Os seis testes ativos passaram, incluindo o envio de PDF, JPG e PNG.
+
 ## Pendências
 
 - CT001 (A3) — O resultado da exclusão de modelo sem contrato vinculado aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06001--modelos).
 - CT003 (A1) — A busca parcial, a busca por documento sem máscara e a apresentação dos resultados vazios aguardam [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).
 - CT003 — A relação entre contratos ativos e inativos e os status do contrato aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06003--consulta-e-edição).
+- CT004 (RN2) — O comportamento esperado se o envio falhar ou o arquivo tiver formato não aceito aguarda [esclarecimento dos stakeholders](duvidas_stakeholders.md#rf06004--assinatura).

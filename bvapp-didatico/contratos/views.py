@@ -1,6 +1,9 @@
 import re
 from datetime import date
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -8,7 +11,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from . import storage
-from .forms import EditarContratoForm, GerarContratoForm, ModeloForm
+from .forms import AntecedenciaForm, AssinaturaForm, EditarContratoForm, GerarContratoForm, ModeloForm
+from .prazos import ALERTA_ATIVO, ALERTA_ENCERRADO, STATUS_ASSINADO, STATUS_PENDENTE
 
 
 CAMPOS_COOPERADO = {
@@ -138,7 +142,7 @@ def gerar_contrato(request):
                         "cooperado_id": cooperado["id"],
                         "modelo_id": modelo["id"],
                         "texto": texto,
-                        "status": "Pendente de Assinatura",
+                        "status": STATUS_PENDENTE,
                         "data_geracao": timezone.localdate().isoformat(),
                         "data_limite": data_limite.isoformat() if data_limite else None,
                         "versao": 1,
@@ -152,11 +156,52 @@ def gerar_contrato(request):
     return render(request, "contratos/gerar_contrato.html", {"form": form})
 
 
+def _registrar_assinatura(contrato_id, arquivo):
+    uploads = Path(settings.BVAPP_DATA_DIR) / "uploads"
+    uploads.mkdir(parents=True, exist_ok=True)
+    destino = NamedTemporaryFile(
+        mode="wb", dir=uploads, prefix=f"contrato-{contrato_id}-",
+        suffix=Path(arquivo.name).suffix.lower(), delete=False,
+    )
+    caminho = Path(destino.name)
+    try:
+        with destino:
+            for parte in arquivo.chunks():
+                destino.write(parte)
+        with storage.editar("contratos", "alertas") as dados:
+            contrato = _registro_por_id(dados["contratos"], contrato_id)
+            contrato["status"] = STATUS_ASSINADO
+            contrato["arquivo"] = f"uploads/{caminho.name}"
+            for alerta in dados["alertas"]:
+                if alerta["contrato_id"] == contrato_id and alerta["status"] == ALERTA_ATIVO:
+                    alerta["status"] = ALERTA_ENCERRADO
+    except BaseException:
+        caminho.unlink(missing_ok=True)
+        raise
+
+
 @require_http_methods(["GET", "HEAD", "POST"])
 def detalhar_contrato(request, contrato_id):
     contrato = _registro_por_id(storage.ler("contratos"), contrato_id)
     dados = request.POST if request.method == "POST" else None
-    form = EditarContratoForm(dados, initial={"texto": contrato["texto"]})
+    receber_assinatura = request.POST.get("acao") == "assinar"
+    form = EditarContratoForm(None if receber_assinatura else dados, initial={"texto": contrato["texto"]})
+    form_assinatura = AssinaturaForm(
+        dados if receber_assinatura else None,
+        request.FILES if receber_assinatura else None,
+    )
+
+    if form_assinatura.is_bound:
+        if form_assinatura.is_valid():
+            try:
+                _registrar_assinatura(contrato_id, form_assinatura.cleaned_data["arquivo"])
+            except OSError:
+                messages.error(request, "Não foi possível gravar o contrato assinado.")
+            else:
+                messages.success(request, "Contrato assinado recebido.")
+                return redirect("contrato", contrato_id=contrato_id)
+        else:
+            messages.error(request, "Confira o arquivo do contrato assinado.")
 
     if form.is_bound:
         if form.is_valid():
@@ -168,4 +213,35 @@ def detalhar_contrato(request, contrato_id):
             return redirect("contrato", contrato_id=contrato_id)
         messages.error(request, "Confira o texto do contrato.")
 
-    return render(request, "contratos/contrato.html", {"contrato": contrato, "form": form})
+    limite = contrato.get("data_limite")
+    return render(request, "contratos/contrato.html", {
+        "contrato": contrato,
+        "data_limite": date.fromisoformat(limite) if limite else None,
+        "form": form,
+        "form_assinatura": form_assinatura,
+    })
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
+def configuracoes(request):
+    dados = request.POST if request.method == "POST" else None
+    form = AntecedenciaForm(dados, initial=storage.ler("config"), auto_id="%s")
+    if form.is_bound:
+        if form.is_valid():
+            with storage.editar("config") as registros:
+                registros["config"].update(form.cleaned_data)
+            messages.success(request, "Antecedência salva.")
+            return redirect("configuracoes")
+        messages.error(request, "Confira a antecedência em dias.")
+
+    return render(request, "contratos/configuracoes.html", {"form": form})
+
+
+@require_safe
+def listar_alertas(request):
+    cooperado_id = request.GET.get("cooperado")
+    alertas = [
+        alerta for alerta in storage.ler("alertas")
+        if str(alerta["cooperado_id"]) == cooperado_id
+    ]
+    return render(request, "contratos/alertas.html", {"alertas": alertas})

@@ -1,0 +1,23 @@
+{% extends "contratos/base.html" %}
+
+{% block titulo %}Alertas de assinatura{% endblock %}
+
+{% block conteudo %}
+    <h1>Alertas de assinatura</h1>
+    <table id="lista-alertas">
+        <thead>
+            <tr>
+                <th scope="col">Contrato</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alerta in alertas %}
+                <tr class="alerta" data-contrato-id="{{ alerta.contrato_id }}">
+                    <td><a href="{% url 'contrato' alerta.contrato_id %}">Contrato {{ alerta.contrato_id }}</a></td>
+                    <td class="status-alerta">{{ alerta.status }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

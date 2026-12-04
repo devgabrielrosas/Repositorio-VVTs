@@ -1,0 +1,13 @@
+{% extends "contratos/base.html" %}
+
+{% block titulo %}Configurar antecedência dos alertas{% endblock %}
+
+{% block conteudo %}
+    <h1>Configurar antecedência dos alertas</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button id="salvar" type="submit">Salvar</button>
+    </form>
+    <p><a href="{% url 'contratos' %}">Consultar contratos</a></p>
+{% endblock %}

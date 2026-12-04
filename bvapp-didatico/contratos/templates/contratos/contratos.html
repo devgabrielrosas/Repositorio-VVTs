@@ -5,6 +5,7 @@
 {% block conteudo %}
     <h1>Contratos de adesão</h1>
     <p><a href="{% url 'contrato_novo' %}">Gerar contrato</a></p>
+    <p><a href="{% url 'configuracoes' %}">Configurar antecedência dos alertas</a></p>
     <form method="get">
         <label for="busca">Nome do cooperado ou CPF/CNPJ</label>
         <input id="busca" name="busca" type="search" value="{{ busca }}">

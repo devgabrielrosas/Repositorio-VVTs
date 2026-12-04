@@ -6,6 +6,9 @@
     <h1>Contrato de adesão</h1>
     <p>Status <span id="status">{{ contrato.status }}</span></p>
     <p>Versão <span id="versao">{{ contrato.versao }}</span></p>
+    {% if data_limite %}
+        <p>Data limite para assinatura <span id="data-limite">{{ data_limite|date:"d/m/Y" }}</span></p>
+    {% endif %}
     <pre id="texto">{{ contrato.texto }}</pre>
     <details{% if form.is_bound %} open{% endif %}>
         <summary id="editar">Editar</summary>
@@ -15,5 +18,12 @@
             <button id="salvar" type="submit">Salvar</button>
         </form>
     </details>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="assinar">
+        {{ form_assinatura.as_p }}
+        <button id="enviar-arquivo" type="submit">Enviar arquivo</button>
+    </form>
+    <p><a href="{% url 'alertas' %}?cooperado={{ contrato.cooperado_id }}">Consultar alertas do cooperado</a></p>
     <p><a href="{% url 'contratos' %}">Consultar contratos</a></p>
 {% endblock %}
